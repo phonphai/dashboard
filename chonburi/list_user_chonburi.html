@@ -656,7 +656,7 @@ function renderBars(id,groups,key,baseColor){
  const list=document.createElement('div');list.className='rankBars';
  for(const d of data){
    const row=document.createElement('div');row.className='rankRow';
-   const name=document.createElement('div');name.className='rankName';name.textContent=d.name;
+   const name=document.createElement('div');name.className='rankName';name.textContent=displayRole(d.name);
    const track=document.createElement('div');track.className='rankTrack';
    const fill=document.createElement('div');fill.className='rankFill';
    const ratio=(d[key]&&max>0)?(d[key]/max):0;
@@ -665,12 +665,13 @@ function renderBars(id,groups,key,baseColor){
    fill.style.background=mixColor(baseColor,0.35 + ratio*0.65);
    track.append(fill);
    const val=document.createElement('div');val.className='rankValue';val.textContent=fmt(d[key]);
-   row.title=d.name+' : '+fmt(d[key])+' '+(key==='average'?'ครั้ง/คน':'ครั้ง');
+   row.title=displayRole(d.name)+' : '+fmt(d[key])+' '+(key==='average'?'ครั้ง/คน':'ครั้ง');
    row.append(name,track,val);list.append(row);
  }
  container.append(list);
 }
-function shortRole(name){const i=roleOrder.indexOf(name);return i>=0?shortRoles[i]:name;}
+function displayRole(name){return name==='สภากาชาดไทย'?'เหล่ากาชาดจังหวัด':name;}
+function shortRole(name){const i=roleOrder.indexOf(name);return displayRole(i>=0?shortRoles[i]:name);}
 function commonBars(container,data,series){
  const values=data.flatMap(d=>series.map(q=>d[q.key]??0)).filter(v=>v!==null&&v!==undefined);
  const max=Math.max(1,...values);
@@ -697,9 +698,9 @@ function commonBars(container,data,series){
      const displayRatio=ratio;
      const bar=document.createElement('div');bar.className='commonBar';bar.style.height=(displayRatio*100)+'%';bar.style.background=typeof q.color==='function'?q.color(d):q.color;
      const val=document.createElement('span');val.className='commonValue';val.textContent=fmt(v);val.style.color=series.length>1?(q===series[0]?'#334e68':'#80631b'):'#26334a';bar.append(val);lane.append(bar);
-     lane.title=d.name+' • '+q.label+': '+fmt(v);
+     lane.title=displayRole(d.name)+' • '+q.label+': '+fmt(v);
    }
-   const label=document.createElement('div');label.textContent=shortRole(d.name);if(label.textContent==='สภากาชาดไทย'){label.replaceChildren(document.createTextNode('สภากาชาด'),document.createElement('wbr'),document.createTextNode('ไทย'));}label.title=d.name;labels.append(label);
+   const label=document.createElement('div');label.textContent=shortRole(d.name);if(label.textContent==='เหล่ากาชาดจังหวัด'){label.replaceChildren(document.createTextNode('เหล่ากาชาด'),document.createElement('wbr'),document.createTextNode('จังหวัด'));}label.title=displayRole(d.name);labels.append(label);
  }
 }
 function renderCompare(groups){const container=$('compare');container.replaceChildren();if(!groups.length){container.textContent='ไม่พบกลุ่มผู้ใช้งาน';return;}const data=[...groups].sort((a,b)=>b.accounts-a.accounts);commonBars(container,data,[{key:'accounts',color:'#334e68',label:'บัญชีทั้งหมด'},{key:'active',color:'#e3c45f',label:'ผู้ใช้งานจริง'}]);}
@@ -754,8 +755,8 @@ function renderMonthlyLines(targetId,periodId){
  const body=table.createTBody(),ns='http://www.w3.org/2000/svg';
  r.series.forEach((series,j)=>{
   const color=trendRoleColors[j%trendRoleColors.length], values=series.points.filter(isFiniteNum),peak=values.length?Math.max(...values):null, max=Math.max(1,peak??0);
-  const tr=body.insertRow(), name=tr.insertCell();name.className='monthRole';const dot=document.createElement('i');dot.style.background=color;name.append(dot,document.createTextNode(series.name));
-  const trend=tr.insertCell();trend.className='monthSpark';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 120 36');svg.setAttribute('aria-label','แนวโน้มรายเดือน '+series.name);trend.append(svg);
+  const tr=body.insertRow(), name=tr.insertCell();name.className='monthRole';const dot=document.createElement('i');dot.style.background=color;name.append(dot,document.createTextNode(displayRole(series.name)));
+  const trend=tr.insertCell();trend.className='monthSpark';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 120 36');svg.setAttribute('aria-label','แนวโน้มรายเดือน '+displayRole(series.name));trend.append(svg);
   const el=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e;};
   const x=i=>5+i*110/Math.max(1,series.points.length-1),y=v=>30-v/max*24;
   el('line',{x1:5,x2:115,y1:30,y2:30,stroke:'#dfe4eb'});
